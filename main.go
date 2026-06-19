@@ -29,7 +29,11 @@ func ProcessLog(id int, keyword string, ch chan int, ctx context.Context) error 
 }
 
 func main() {
-	g, ctx := errgroup.WithContext(context.Background())
+	// Create base context with timeout to ensure all operations don't exceed limit.
+	baseCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	g, ctx := errgroup.WithContext(baseCtx)
+
+	defer cancel() // Ensure resources are cleaned up.
 
 	res := make(chan int, 10)
 	keywords := []string{"error", "warning", "info", "debug", "trace", "fatal", "critical", "notice", "alert", "emergency"}
